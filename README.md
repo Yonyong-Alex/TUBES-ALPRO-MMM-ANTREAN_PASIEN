@@ -58,7 +58,7 @@ TUBES-ALPRO-MMM-ANTREAN_PASIEN/
 
 1. Selalu tarik perubahan terbaru dari `main` (**Update Project / Pull**) sebelum mulai mengerjakan kode.
 2. Jangan *push* langsung ke `main` setelah kerangka awal siap—kerjakan tugas di *branch* masing-masing:
-    - Excel: `feat/excel-core` (atau per fitur, misal `feat/data-generator`)
+    - Excel: `feat/excel-core` (atau per fitur, misal `feat/data-generator`)    
     - Muaz: `feat/muaz-quicksort-fibonacci`
     - Alim: `feat/alim-interpolation-search`
 3. Lakukan *commit* rutin dengan pesan yang jelas (`feat:`, `fix:`, `docs:`).
