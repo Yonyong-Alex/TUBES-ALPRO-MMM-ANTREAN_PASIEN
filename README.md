@@ -5,7 +5,7 @@ Implementasi dan analisis perbandingan algoritma *Sorting* dan *Searching* mengg
 
 ## Identitas Kelompok
 
-| No. | Nama | NIM | Peran |
+| No. | Nama | NIM | Peran |    
 | :--- | :--- | :--- | :--- |
 | 1 | Muhammad Excel | `202510370110260` | Koordinator Proyek |
 | 2 | Muaz Izzuddin Syarif Hikmatiar | `202510370110234` | Anggota |
