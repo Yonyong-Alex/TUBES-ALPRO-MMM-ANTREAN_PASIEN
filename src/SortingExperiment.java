@@ -27,12 +27,22 @@ public class SortingExperiment {
 
                 semuaHasil.add(ujiInsertionSort(dataAwal, ukuran, kondisi, repetitions));
 
-                // TODO: Aktifkan baris di bawah setelah QuickSort.java dari Muaz di-merge ke main
-                // semuaHasil.add(ujiQuickSort(dataAwal, ukuran, kondisi, repetitions));
+                semuaHasil.add(ujiQuickSort(dataAwal, ukuran, kondisi, repetitions));
             }
         }
 
         return semuaHasil;
+    }
+    
+    // Kedua algoritma dijalankan dulu tanpa dicatat agar JVM sudah optimal
+    private static void pemanasan() {
+        for (int i = 0; i < PEMANASAN; i++) {
+            for (String kondisi : KONDISI_DATA) {
+                int[] data = buatDataset(1000, kondisi);
+                InsertionSort.sort(DataGenerator.salin(data));
+                QuickSort.sort(DataGenerator.salin(data));
+            }
+        }
     }
 
     private static int[] buatDataset(int ukuran, String kondisi) {
@@ -86,46 +96,38 @@ public class SortingExperiment {
         );
     }
 
-    /*
-     * TODO: Buka tanda komentar setelah QuickSort.java dari Muaz di-merge ke main.
-     * Sesuaikan pemanggilan QuickSort.sort(salinan) bila versi Muaz memakai objek atau nama field berbeda.
-     *
-     * private static ResultAnalyzer.SortingRow ujiQuickSort(
-     *         int[] dataAwal,
-     *         int ukuran,
-     *         String kondisi,
-     *         int repetitions
-     * ) {
-     *     long[] waktuRuns = new long[repetitions];
-     *     long[] perbandinganRuns = new long[repetitions];
-     *     boolean semuaValid = true;
-     *
-     *     for (int r = 0; r < repetitions; r++) {
-     *         int[] salinan = DataGenerator.salin(dataAwal);
-     *
-     *         QuickSort.Result hasil = QuickSort.sort(salinan);
-     *         waktuRuns[r] = hasil.executionTimeNs;
-     *         perbandinganRuns[r] = hasil.comparisons;
-     *
-     *         if (!InsertionSort.isSortedAscending(salinan)) {
-     *             semuaValid = false;
-     *         }
-     *     }
-     *
-     *     double rataWaktu = ResultAnalyzer.hitungRataRata(waktuRuns);
-     *     double rataPerbandingan = ResultAnalyzer.hitungRataRata(perbandinganRuns);
-     *
-     *     return new ResultAnalyzer.SortingRow(
-     *             "Quick Sort",
-     *             ukuran,
-     *             kondisi,
-     *             rataWaktu,
-     *             rataPerbandingan,
-     *             repetitions,
-     *             semuaValid
-     *     );
-     * }
-     */
+    private static ResultAnalyzer.SortingRow ujiQuickSort(
+            int[] dataAwal,
+            int ukuran,
+            String kondisi,
+            int repetitions
+    ) {
+        long[] waktuRuns = new long[repetitions];
+        long[] perbandinganRuns = new long[repetitions];
+        boolean semuaValid = true;
+
+        for (int r = 0; r < repetitions; r++) {
+            int[] salinan = DataGenerator.salin(dataAwal);
+
+            QuickSort.Result hasil = QuickSort.sort(salinan);
+            waktuRuns[r] = hasil.executionTimeNs;
+            perbandinganRuns[r] = hasil.comparisons;
+
+            if (!InsertionSort.isSortedAscending(salinan)) {
+                semuaValid = false;
+            }
+        }
+
+        return new ResultAnalyzer.SortingRow(
+                "Quick Sort",
+                ukuran,
+                kondisi,
+                ResultAnalyzer.hitungRataRata(waktuRuns),
+                ResultAnalyzer.hitungRataRata(perbandinganRuns),
+                repetitions,
+                semuaValid
+        );
+    }
 
     // Pengujian mandiri 12 skenario Insertion Sort (belum menimpa CSV final di results/)
     public static void main(String[] args) {
