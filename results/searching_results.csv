@@ -1,0 +1,33 @@
+Algoritma,Ukuran,Posisi Target,Nilai Target,Indeks Ditemukan,Rata-rata Waktu (ns),Perbandingan,Pengulangan
+Fibonacci Search,100,Awal,158,0,160.00,10.00,5
+Interpolation Search,100,Awal,158,0,40.00,1.00,5
+Fibonacci Search,100,Tengah,5277,50,200.00,11.00,5
+Interpolation Search,100,Tengah,5277,50,20.00,3.00,5
+Fibonacci Search,100,Akhir,9971,99,100.00,4.00,5
+Interpolation Search,100,Akhir,9971,99,40.00,1.00,5
+Fibonacci Search,100,Tidak ditemukan,5278,-1,100.00,11.00,5
+Interpolation Search,100,Tidak ditemukan,5278,-1,40.00,2.00,5
+Fibonacci Search,1000,Awal,6,0,140.00,16.00,5
+Interpolation Search,1000,Awal,6,0,40.00,1.00,5
+Fibonacci Search,1000,Tengah,4959,500,120.00,15.00,5
+Interpolation Search,1000,Tengah,4959,500,80.00,5.00,5
+Fibonacci Search,1000,Akhir,9996,999,80.00,4.00,5
+Interpolation Search,1000,Akhir,9996,999,20.00,1.00,5
+Fibonacci Search,1000,Tidak ditemukan,4961,-1,120.00,16.00,5
+Interpolation Search,1000,Tidak ditemukan,4961,-1,20.00,4.00,5
+Fibonacci Search,5000,Awal,1,0,420.00,18.00,5
+Interpolation Search,5000,Awal,1,0,60.00,1.00,5
+Fibonacci Search,5000,Tengah,5052,2500,200.00,18.00,5
+Interpolation Search,5000,Tengah,5052,2500,40.00,5.00,5
+Fibonacci Search,5000,Akhir,10000,4999,120.00,4.00,5
+Interpolation Search,5000,Akhir,10000,4999,80.00,1.00,5
+Fibonacci Search,5000,Tidak ditemukan,5055,-1,220.00,19.00,5
+Interpolation Search,5000,Tidak ditemukan,5055,-1,80.00,6.00,5
+Fibonacci Search,10000,Awal,1,0,220.00,20.00,5
+Interpolation Search,10000,Awal,1,0,0.00,1.00,5
+Fibonacci Search,10000,Tengah,5029,4999,140.00,18.00,5
+Interpolation Search,10000,Tengah,5029,5000,100.00,5.00,5
+Fibonacci Search,10000,Akhir,10000,9999,100.00,7.00,5
+Interpolation Search,10000,Akhir,10000,9999,20.00,1.00,5
+Fibonacci Search,10000,Tidak ditemukan,5032,-1,180.00,20.00,5
+Interpolation Search,10000,Tidak ditemukan,5032,-1,20.00,4.00,5

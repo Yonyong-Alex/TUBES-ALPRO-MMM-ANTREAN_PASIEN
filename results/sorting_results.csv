@@ -1,0 +1,25 @@
+Algoritma,Ukuran,Kondisi,Rata-rata Waktu (ns),Perbandingan,Pengulangan,Valid
+Insertion Sort,100,Random,16720.00,2714.00,5,Ya
+Quick Sort,100,Random,2180.00,984.00,5,Ya
+Insertion Sort,100,Ascending,320.00,99.00,5,Ya
+Quick Sort,100,Ascending,1140.00,772.00,5,Ya
+Insertion Sort,100,Descending,28980.00,4950.00,5,Ya
+Quick Sort,100,Descending,1180.00,773.00,5,Ya
+Insertion Sort,1000,Random,209140.00,250032.00,5,Ya
+Quick Sort,1000,Random,26100.00,13385.00,5,Ya
+Insertion Sort,1000,Ascending,2660.00,999.00,5,Ya
+Quick Sort,1000,Ascending,14340.00,11056.00,5,Ya
+Insertion Sort,1000,Descending,359780.00,499496.00,5,Ya
+Quick Sort,1000,Descending,14180.00,11057.00,5,Ya
+Insertion Sort,5000,Random,4188540.00,6288189.00,5,Ya
+Quick Sort,5000,Random,325460.00,88938.00,5,Ya
+Insertion Sort,5000,Ascending,4080.00,4999.00,5,Ya
+Quick Sort,5000,Ascending,75440.00,67799.00,5,Ya
+Insertion Sort,5000,Descending,2945060.00,12497286.00,5,Ya
+Quick Sort,5000,Descending,69080.00,67800.00,5,Ya
+Insertion Sort,10000,Random,6812640.00,24972159.00,5,Ya
+Quick Sort,10000,Random,733360.00,190028.00,5,Ya
+Insertion Sort,10000,Ascending,8480.00,9999.00,5,Ya
+Quick Sort,10000,Ascending,170180.00,146838.00,5,Ya
+Insertion Sort,10000,Descending,11492580.00,49993730.00,5,Ya
+Quick Sort,10000,Descending,308460.00,146838.00,5,Ya
