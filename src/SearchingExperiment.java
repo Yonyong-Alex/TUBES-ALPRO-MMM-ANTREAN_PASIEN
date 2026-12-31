@@ -3,43 +3,60 @@ import java.util.List;
 
 public class SearchingExperiment {
 
-    private static final int[] UKURAN_DATA = {100, 1000, 5000, 10000};
-    private static final int PENGULANGAN = 5;
+    public static final int[] UKURAN_DATA = {100, 1000, 5000, 10000};
+    public static final String[] POSISI_TARGET = {"Awal", "Tengah", "Akhir", "Tidak ditemukan"};
+    public static final int MIN_PENGULANGAN = 5;
+    public static final int PEMANASAN = 100;
+
+    /**
+     * Alias tanpa parameter agar tetap cocok dengan pemanggilan jalankanEksperimen().
+     */
+    public static List<ResultAnalyzer.SearchingRow> jalankanEksperimen() {
+        return runAllExperiments(MIN_PENGULANGAN);
+    }
 
     /**
      * Menjalankan eksperimen Fibonacci Search dan Interpolation Search
-     * serta mengembalikan daftar ResultAnalyzer.SearchingRow.
-     * Dapat langsung dipanggil dari Main.java untuk ekspor CSV serentak.
+     * untuk 4 ukuran x 4 posisi target x 2 algoritma = 32 skenario.
      */
-    public static List<ResultAnalyzer.SearchingRow> jalankanEksperimen() {
+    public static List<ResultAnalyzer.SearchingRow> runAllExperiments(int repetitions) {
+        if (repetitions < MIN_PENGULANGAN) {
+            throw new IllegalArgumentException(
+                    "Jumlah pengulangan minimal " + MIN_PENGULANGAN + ", diterima: " + repetitions
+            );
+        }
+
+        // Pemanasan JVM agar pengukuran waktu pencarian dalam nanodetik lebih stabil
+        pemanasan();
+
         List<ResultAnalyzer.SearchingRow> hasil = new ArrayList<>();
+        FibonacciSearch fibSearcher = new FibonacciSearch();
 
         for (int n : UKURAN_DATA) {
-            int[] data = buatDataTerurut(n);
+            // Pengurutan dilakukan sebelum pengukuran waktu pencarian dimulai
+            int[] data = DataGenerator.buatAscending(n);
+            int[] targets = DataGenerator.buatTarget(data);
 
-            String[] posisiLabels = {"Awal", "Tengah", "Akhir", "Tidak ditemukan"};
-            int[] targets = {
-                data[0],          // Awal
-                data[n / 2],      // Tengah
-                data[n - 1],      // Akhir
-                -1                // Tidak ditemukan (di luar rentang 0, 2, 4, ...)
-            };
-
-            for (int t = 0; t < targets.length; t++) {
-                String posisi = posisiLabels[t];
+            for (int t = 0; t < POSISI_TARGET.length; t++) {
+                String posisi = POSISI_TARGET[t];
                 int target = targets[t];
+                boolean seharusnyaKetemu = (t < 3);
 
-                // 1. Fibonacci Search
-                long[] waktuFib = new long[PENGULANGAN];
-                long[] bandingFib = new long[PENGULANGAN];
+                // 1. Fibonacci Search (memanggil FibonacciSearch.java milik Muaz)
+                long[] waktuFib = new long[repetitions];
+                long[] bandingFib = new long[repetitions];
                 int indeksFib = -1;
 
-                for (int r = 0; r < PENGULANGAN; r++) {
-                    InterpolationSearch.SearchResult res = fibonacciSearch(data, target);
-                    indeksFib = res.index;
-                    waktuFib[r] = res.executionTimeNs;
-                    bandingFib[r] = res.comparisons;
+                for (int r = 0; r < repetitions; r++) {
+                    long mulai = System.nanoTime();
+                    indeksFib = fibSearcher.search(data, target);
+                    long selesai = System.nanoTime();
+
+                    waktuFib[r] = selesai - mulai;
+                    bandingFib[r] = fibSearcher.getJumlahPerbandingan();
                 }
+
+                cekValiditas("Fibonacci Search", n, posisi, data, target, indeksFib, seharusnyaKetemu);
 
                 hasil.add(new ResultAnalyzer.SearchingRow(
                         "Fibonacci Search",
@@ -49,20 +66,22 @@ public class SearchingExperiment {
                         indeksFib,
                         ResultAnalyzer.hitungRataRata(waktuFib),
                         ResultAnalyzer.hitungRataRata(bandingFib),
-                        PENGULANGAN
+                        repetitions
                 ));
 
-                // 2. Interpolation Search
-                long[] waktuInterp = new long[PENGULANGAN];
-                long[] bandingInterp = new long[PENGULANGAN];
+                // 2. Interpolation Search (memanggil InterpolationSearch.java milik Alim)
+                long[] waktuInterp = new long[repetitions];
+                long[] bandingInterp = new long[repetitions];
                 int indeksInterp = -1;
 
-                for (int r = 0; r < PENGULANGAN; r++) {
+                for (int r = 0; r < repetitions; r++) {
                     InterpolationSearch.SearchResult res = InterpolationSearch.search(data, target);
                     indeksInterp = res.index;
                     waktuInterp[r] = res.executionTimeNs;
                     bandingInterp[r] = res.comparisons;
                 }
+
+                cekValiditas("Interpolation Search", n, posisi, data, target, indeksInterp, seharusnyaKetemu);
 
                 hasil.add(new ResultAnalyzer.SearchingRow(
                         "Interpolation Search",
@@ -72,7 +91,7 @@ public class SearchingExperiment {
                         indeksInterp,
                         ResultAnalyzer.hitungRataRata(waktuInterp),
                         ResultAnalyzer.hitungRataRata(bandingInterp),
-                        PENGULANGAN
+                        repetitions
                 ));
             }
         }
@@ -80,68 +99,43 @@ public class SearchingExperiment {
         return hasil;
     }
 
-    private static int[] buatDataTerurut(int n) {
-        int[] data = new int[n];
-        for (int i = 0; i < n; i++) {
-            data[i] = i * 2;
-        }
-        return data;
-    }
+    private static void pemanasan() {
+        int[] data = DataGenerator.buatAscending(1000);
+        int[] targets = DataGenerator.buatTarget(data);
+        FibonacciSearch fib = new FibonacciSearch();
 
-    private static InterpolationSearch.SearchResult fibonacciSearch(int[] arr, int target) {
-        int n = arr.length;
-        int fibM2 = 0;
-        int fibM1 = 1;
-        int fibM = fibM2 + fibM1;
-        long comparisons = 0;
-
-        long startTime = System.nanoTime();
-
-        while (fibM < n) {
-            fibM2 = fibM1;
-            fibM1 = fibM;
-            fibM = fibM2 + fibM1;
-        }
-
-        int offset = -1;
-
-        while (fibM > 1) {
-            int i = Math.min(offset + fibM2, n - 1);
-
-            comparisons++;
-            if (arr[i] < target) {
-                fibM = fibM1;
-                fibM1 = fibM2;
-                fibM2 = fibM - fibM1;
-                offset = i;
-            } else {
-                comparisons++;
-                if (arr[i] > target) {
-                    fibM = fibM2;
-                    fibM1 = fibM1 - fibM2;
-                    fibM2 = fibM - fibM1;
-                } else {
-                    long endTime = System.nanoTime();
-                    return new InterpolationSearch.SearchResult(i, comparisons, endTime - startTime);
-                }
+        for (int i = 0; i < PEMANASAN; i++) {
+            for (int target : targets) {
+                fib.search(data, target);
+                InterpolationSearch.search(data, target);
             }
         }
-
-        if (fibM1 == 1 && offset + 1 < n) {
-            comparisons++;
-            if (arr[offset + 1] == target) {
-                long endTime = System.nanoTime();
-                return new InterpolationSearch.SearchResult(offset + 1, comparisons, endTime - startTime);
-            }
-        }
-
-        long endTime = System.nanoTime();
-        return new InterpolationSearch.SearchResult(-1, comparisons, endTime - startTime);
     }
 
-    // Uji mandiri tanpa ekspor CSV
+    private static void cekValiditas(
+            String algoritma,
+            int ukuran,
+            String posisi,
+            int[] data,
+            int target,
+            int indeks,
+            boolean seharusnyaKetemu
+    ) {
+        boolean valid = seharusnyaKetemu
+                ? (indeks >= 0 && indeks < data.length && data[indeks] == target)
+                : (indeks == -1);
+
+        if (!valid) {
+            System.err.println("[PERINGATAN] Hasil tidak valid pada " + algoritma
+                    + " (n=" + ukuran + ", " + posisi + ", target=" + target
+                    + ", indeks=" + indeks + ")");
+        }
+    }
+
+    // Uji mandiri 32 skenario Searching tanpa menulis CSV final
     public static void main(String[] args) {
         List<ResultAnalyzer.SearchingRow> hasil = jalankanEksperimen();
         ResultAnalyzer.cetakTabelSearching(hasil);
+        System.out.println("\nTotal skenario selesai: " + hasil.size() + " skenario.");
     }
 }
