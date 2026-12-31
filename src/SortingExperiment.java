@@ -6,11 +6,11 @@ public class SortingExperiment {
     public static final int[] UKURAN_DATA = {100, 1000, 5000, 10000};
     public static final String[] KONDISI_DATA = {"Random", "Ascending", "Descending"};
     public static final int MIN_PENGULANGAN = 5;
+    public static final int PEMANASAN = 5;
 
     /**
-     * Menjalankan seluruh kombinasi ukuran (4) x kondisi (3) dengan minimal 5 pengulangan.
-     * Saat ini menjalankan 12 skenario Insertion Sort.
-     * Bagian Quick Sort disiapkan dan tinggal dibuka komentarnya setelah QuickSort.java di-merge.
+     * Menjalankan seluruh kombinasi ukuran (4) x kondisi (3) x algoritma (2) = 24 skenario
+     * dengan minimal 5 pengulangan per skenario.
      */
     public static List<ResultAnalyzer.SortingRow> runAllExperiments(int repetitions) {
         if (repetitions < MIN_PENGULANGAN) {
@@ -19,6 +19,9 @@ public class SortingExperiment {
             );
         }
 
+        // Pemanasan agar JIT compiler JVM optimal sebelum pencatatan waktu
+        pemanasan();
+
         List<ResultAnalyzer.SortingRow> semuaHasil = new ArrayList<>();
 
         for (int ukuran : UKURAN_DATA) {
@@ -26,14 +29,13 @@ public class SortingExperiment {
                 int[] dataAwal = buatDataset(ukuran, kondisi);
 
                 semuaHasil.add(ujiInsertionSort(dataAwal, ukuran, kondisi, repetitions));
-
                 semuaHasil.add(ujiQuickSort(dataAwal, ukuran, kondisi, repetitions));
             }
         }
 
         return semuaHasil;
     }
-    
+
     // Kedua algoritma dijalankan dulu tanpa dicatat agar JVM sudah optimal
     private static void pemanasan() {
         for (int i = 0; i < PEMANASAN; i++) {
@@ -129,13 +131,10 @@ public class SortingExperiment {
         );
     }
 
-    // Pengujian mandiri 12 skenario Insertion Sort (belum menimpa CSV final di results/)
+    // Uji mandiri 24 skenario Sorting tanpa menulis CSV final
     public static void main(String[] args) {
         List<ResultAnalyzer.SortingRow> hasil = runAllExperiments(MIN_PENGULANGAN);
         ResultAnalyzer.cetakTabelSorting(hasil);
-        System.out.println("\nTotal skenario selesai: " + hasil.size()
-                + " (akan menjadi 24 skenario setelah QuickSort.java diaktifkan).");
-        System.out.println("Catatan: Ekspor CSV final ke " + ResultAnalyzer.DEFAULT_SORTING_CSV
-                + " dilakukan setelah QuickSort.java aktif agar kedua algoritma terukur dalam satu sesi.");
+        System.out.println("\nTotal skenario selesai: " + hasil.size() + " skenario.");
     }
 }
